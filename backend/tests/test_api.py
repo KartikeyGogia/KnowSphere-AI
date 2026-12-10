@@ -180,25 +180,3 @@ def test_pdf_upload_and_page_level_citations_in_search(client: TestClient):
     assert len(hits) >= 1
     assert hits[0]["document_name"] == "hr_handbook.pdf"
     assert hits[0]["page_number"] == 2
-
-
-def test_spa_routes_and_unknown_api_404(client: TestClient):
-    from backend.main import FRONTEND_DIST_DIR
-
-    # Unknown API routes must still return JSON 404 even when frontend/dist exists
-    bad_api = client.get("/api/does-not-exist")
-    assert bad_api.status_code == 404
-
-    if (FRONTEND_DIST_DIR / "index.html").is_file():
-        assert bad_api.json()["detail"] == "API endpoint not found."
-        root_res = client.get("/")
-        assert root_res.status_code == 200
-        assert "text/html" in root_res.headers["content-type"]
-
-        dash_res = client.get("/dashboard")
-        assert dash_res.status_code == 200
-        assert "text/html" in dash_res.headers["content-type"]
-    else:
-        root_res = client.get("/")
-        assert root_res.status_code == 200
-        assert root_res.json()["status"] == "running"

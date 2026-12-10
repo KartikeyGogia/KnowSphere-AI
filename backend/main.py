@@ -1,16 +1,13 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 
-from backend.config import PROJECT_ROOT, get_settings
+from backend.config import get_settings
 from backend.dependencies import build_services
 from backend.routes import chat, dashboard, documents, health, search, summaries
 from backend.utils.exceptions import KnowSphereError
-
-FRONTEND_DIST_DIR = PROJECT_ROOT / "frontend" / "dist"
 
 
 def create_app() -> FastAPI:
@@ -29,10 +26,11 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    cors_origins = settings.cors_origins_list
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins_list,
-        allow_credentials=True,
+        allow_origins=cors_origins,
+        allow_credentials="*" not in cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -62,37 +60,14 @@ def create_app() -> FastAPI:
     app.include_router(search.router, prefix=api_prefix)
     app.include_router(summaries.router, prefix=api_prefix)
 
-    index_file = FRONTEND_DIST_DIR / "index.html"
-    if index_file.is_file():
-        assets_dir = FRONTEND_DIST_DIR / "assets"
-        if assets_dir.is_dir():
-            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="frontend-assets")
-
-        dist_root = FRONTEND_DIST_DIR.resolve()
-
-        @app.get("/", include_in_schema=False)
-        def serve_spa_root():
-            return FileResponse(index_file)
-
-        @app.get("/{full_path:path}", include_in_schema=False)
-        def serve_spa_routes(full_path: str):
-            if full_path == "api" or full_path.startswith("api/"):
-                raise HTTPException(status_code=404, detail="API endpoint not found.")
-
-            candidate = (FRONTEND_DIST_DIR / full_path).resolve()
-            if candidate.is_relative_to(dist_root) and candidate.is_file():
-                return FileResponse(candidate)
-            return FileResponse(index_file)
-    else:
-
-        @app.get("/")
-        def root():
-            return {
-                "name": settings.APP_NAME,
-                "status": "running",
-                "docs_url": "/docs",
-                "health_url": "/api/health",
-            }
+    @app.get("/")
+    def root():
+        return {
+            "name": settings.APP_NAME,
+            "status": "running",
+            "docs_url": "/docs",
+            "health_url": "/api/health",
+        }
 
     return app
 

@@ -160,26 +160,27 @@ From the project root:
 
 ---
 
-## Production Deployment (Single Container: FastAPI + React + ChromaDB)
+## Deploying on Render (Backend) + Vercel (Frontend)
 
-In production, FastAPI automatically serves the built React app from `frontend/dist` on the same origin alongside `/api/*`.
+### 1. Deploy the Backend on Render (Free Plan)
 
-### Option A: Deploy to Render (Recommended)
+1. Push your repository to **GitHub**.
+2. Open [dashboard.render.com](https://dashboard.render.com) → **New → Blueprint** and select your repository.
+3. Render reads [render.yaml](render.yaml) (`knowsphere-api`, `plan: free`, Docker runtime) and prompts for `GEMINI_API_KEY` (or `OPENAI_API_KEY` if using OpenAI).
+4. Once live, verify `https://<your-render-service>.onrender.com/api/health`.
 
-1. Push this repository to **GitHub**.
-2. In the [Render Dashboard](https://dashboard.render.com), click **New → Blueprint** and select your repository (it reads [render.yaml](render.yaml)).
-3. Enter your `GEMINI_API_KEY` (or `OPENAI_API_KEY` with `LLM_PROVIDER=openai`) when prompted.
-4. Render builds the multi-stage [Dockerfile](Dockerfile), pre-caches the embedding model, mounts a persistent disk at `/app/backend/data` for ChromaDB & SQLite, and checks `/api/health`.
+> **Render Free Tier Note:** Render Free has **512 MB RAM** and ephemeral storage (uploaded documents reset on container sleep/redeploy). The [Dockerfile](Dockerfile) installs CPU-only PyTorch and pre-caches `all-MiniLM-L6-v2` to keep the runtime as lean as possible.
 
-> **Note:** Render's **Starter** plan supports the persistent disk in `render.yaml`. If testing on Render's Free tier, remove the `disk:` block in `render.yaml` (uploads/vectors will reset on container restart) and note Free instances have 512 MB RAM, whereas PyTorch + Sentence Transformers typically needs ~1.5–2 GB RAM (Starter/Standard).
+### 2. Deploy the Frontend on Vercel
 
-### Option B: Deploy with Docker Compose (Local / VPS)
+1. Open [vercel.com/new](https://vercel.com/new) and import the same GitHub repository.
+2. Set **Root Directory** to `frontend`.
+3. Confirm Framework Preset is **Vite** (`npm run build`, output directory `dist`).
+4. Under **Environment Variables**, add:
+   - `VITE_API_BASE_URL` = `https://<your-render-service>.onrender.com/api`
+5. Click **Deploy**. [frontend/vercel.json](frontend/vercel.json) handles React Router SPA rewrites automatically.
 
-```powershell
-Copy-Item .env.example .env
-# Add GEMINI_API_KEY or OPENAI_API_KEY to .env
-docker compose up --build -d
-```
+### 3. Lock Down CORS (Recommended)
 
-Open `http://localhost:8000` (API docs at `http://localhost:8000/docs`).
+Once Vercel provides your live domain (e.g. `https://knowsphere-ai.vercel.app`), update `CORS_ORIGINS` in your Render service **Environment** tab to that URL.
 

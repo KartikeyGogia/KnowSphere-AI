@@ -1,15 +1,11 @@
 services:
   - type: web
-    name: knowsphere-ai
+    name: knowsphere-api
     runtime: docker
-    plan: starter
+    plan: free
     region: oregon
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
-    disk:
-      name: knowsphere-data
-      mountPath: /app/backend/data
-      sizeGB: 2
     envVars:
       - key: APP_ENV
         value: production
