@@ -9,6 +9,8 @@ services:
     envVars:
       - key: APP_ENV
         value: production
+      - key: EMBEDDING_BACKEND
+        value: onnx
       - key: LLM_PROVIDER
         value: gemini
       - key: GEMINI_MODEL

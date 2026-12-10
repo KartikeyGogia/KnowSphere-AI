@@ -1,30 +1,27 @@
-# Backend-only container for Render (Frontend is hosted on Vercel)
+# Lightweight backend container for Render Free (uses ONNX all-MiniLM-L6-v2, ~215 MB RAM)
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    HOME=/app \
     PORT=8000 \
     APP_ENV=production \
+    EMBEDDING_BACKEND=onnx \
     OMP_NUM_THREADS=1 \
-    MKL_NUM_THREADS=1 \
-    TOKENIZERS_PARALLELISM=false \
-    HF_HOME=/app/.cache/huggingface
+    MKL_NUM_THREADS=1
 
 WORKDIR /app
 
-# Install CPU-only PyTorch first to keep image size and RAM usage low
+COPY backend/requirements-render.txt ./backend/requirements-render.txt
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+    pip install --no-cache-dir -r backend/requirements-render.txt
 
-COPY backend/requirements.txt ./backend/requirements.txt
-RUN pip install --no-cache-dir -r backend/requirements.txt
-
-# Pre-cache Sentence Transformers embedding model at build time
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+# Pre-cache ChromaDB's ONNX all-MiniLM-L6-v2 weights at build time
+RUN python -c "from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2; ef = ONNXMiniLM_L6_V2(); ef(['warmup'])"
 
 COPY backend/ ./backend/
 
-RUN mkdir -p /app/backend/data/uploads /app/backend/data/chroma_db /app/.cache/huggingface && \
+RUN mkdir -p /app/backend/data/uploads /app/backend/data/chroma_db /app/.cache && \
     chmod -R 777 /app/backend/data /app/.cache
 
 EXPOSE 8000

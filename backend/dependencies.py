@@ -32,7 +32,10 @@ def build_services(settings: Settings | None = None) -> ServiceContainer:
         chunk_size=cfg.CHUNK_SIZE,
         chunk_overlap=cfg.CHUNK_OVERLAP,
     )
-    embeddings = EmbeddingService(model_name=cfg.EMBEDDING_MODEL_NAME)
+    embeddings = EmbeddingService(
+        model_name=cfg.EMBEDDING_MODEL_NAME,
+        backend=cfg.EMBEDDING_BACKEND,
+    )
     vector_store = VectorStoreService(
         persist_dir=cfg.chroma_path,
         collection_name=cfg.CHROMA_COLLECTION_NAME,

@@ -4,6 +4,7 @@ import pytest
 from docx import Document as DocxDocument
 
 from backend.services.document_processor import DocumentProcessorService
+from backend.services.embedding_service import EmbeddingService
 from backend.utils.exceptions import DocumentProcessingError
 from backend.utils.text_cleaner import clean_text
 
@@ -133,3 +134,12 @@ def test_empty_txt_raises_processing_error(tmp_path: Path):
     processor = DocumentProcessorService()
     with pytest.raises(DocumentProcessingError):
         processor.process_file(empty_file, ".txt")
+
+
+def test_onnx_embedding_backend_produces_384_dim_vectors():
+    svc = EmbeddingService(backend="onnx")
+    vecs = svc.embed_texts(["KnowSphere AI retrieves document chunks."])
+    q_vec = svc.embed_query("document chunks")
+    assert len(vecs) == 1
+    assert len(vecs[0]) == 384
+    assert len(q_vec) == 384
