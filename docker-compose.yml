@@ -1,0 +1,20 @@
+services:
+  knowsphere:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: knowsphere-ai
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      API_PORT: 8000
+      CORS_ORIGINS: "http://localhost:8000,http://127.0.0.1:8000"
+    volumes:
+      - knowsphere_data:/app/backend/data
+    restart: unless-stopped
+
+volumes:
+  knowsphere_data:
