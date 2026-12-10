@@ -5,7 +5,7 @@ from docx import Document as DocxDocument
 
 from backend.services.document_processor import DocumentProcessorService
 from backend.services.embedding_service import EmbeddingService
-from backend.utils.exceptions import DocumentProcessingError
+from backend.utils.exceptions import DocumentProcessingError, LLMConfigurationError
 from backend.utils.text_cleaner import clean_text
 
 
@@ -143,3 +143,9 @@ def test_onnx_embedding_backend_produces_384_dim_vectors():
     assert len(vecs) == 1
     assert len(vecs[0]) == 384
     assert len(q_vec) == 384
+
+
+def test_gemini_embedding_backend_requires_api_key():
+    svc = EmbeddingService(backend="gemini", gemini_api_key="")
+    with pytest.raises(LLMConfigurationError):
+        svc.embed_query("hello")

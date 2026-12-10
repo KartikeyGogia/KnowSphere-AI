@@ -35,6 +35,8 @@ def build_services(settings: Settings | None = None) -> ServiceContainer:
     embeddings = EmbeddingService(
         model_name=cfg.EMBEDDING_MODEL_NAME,
         backend=cfg.EMBEDDING_BACKEND,
+        gemini_api_key=cfg.GEMINI_API_KEY,
+        gemini_embedding_model=cfg.GEMINI_EMBEDDING_MODEL,
     )
     vector_store = VectorStoreService(
         persist_dir=cfg.chroma_path,

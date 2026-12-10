@@ -15,6 +15,7 @@ from backend.utils.exceptions import (
     DocumentNotFoundError,
     DocumentProcessingError,
     DuplicateDocumentError,
+    KnowSphereError,
 )
 from backend.utils.file_utils import (
     compute_sha256,
@@ -86,7 +87,7 @@ async def upload_document(
         )
         return to_document_response(updated)
 
-    except DocumentProcessingError as exc:
+    except KnowSphereError as exc:
         services.db.update_document_status(
             doc_id=doc_id,
             status=DocumentStatus.FAILED.value,

@@ -1,12 +1,13 @@
-# Lightweight backend container for Render Free (uses ONNX all-MiniLM-L6-v2, ~215 MB RAM)
+# Lightweight backend container for Render Free (uses Gemini API embeddings, < 200 MB RAM)
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    MALLOC_ARENA_MAX=2 \
     HOME=/app \
     PORT=8000 \
     APP_ENV=production \
-    EMBEDDING_BACKEND=onnx \
+    EMBEDDING_BACKEND=gemini \
     OMP_NUM_THREADS=1 \
     MKL_NUM_THREADS=1
 
@@ -16,13 +17,10 @@ COPY backend/requirements-render.txt ./backend/requirements-render.txt
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r backend/requirements-render.txt
 
-# Pre-cache ChromaDB's ONNX all-MiniLM-L6-v2 weights at build time
-RUN python -c "from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2; ef = ONNXMiniLM_L6_V2(); ef(['warmup'])"
-
 COPY backend/ ./backend/
 
-RUN mkdir -p /app/backend/data/uploads /app/backend/data/chroma_db /app/.cache && \
-    chmod -R 777 /app/backend/data /app/.cache
+RUN mkdir -p /app/backend/data/uploads /app/backend/data/chroma_db && \
+    chmod -R 777 /app/backend/data
 
 EXPOSE 8000
 

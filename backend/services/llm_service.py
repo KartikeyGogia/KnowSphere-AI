@@ -2,8 +2,6 @@ from typing import List
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import BaseMessage
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_openai import ChatOpenAI
 
 from backend.config import Settings
 from backend.utils.exceptions import LLMConfigurationError, LLMProviderError
@@ -39,6 +37,8 @@ class LLMService:
                 raise LLMConfigurationError(
                     "GEMINI_API_KEY is not configured. Add your Google Gemini API key to backend/.env."
                 )
+            from langchain_google_genai import ChatGoogleGenerativeAI
+
             return ChatGoogleGenerativeAI(
                 model=self.settings.GEMINI_MODEL,
                 google_api_key=api_key,
@@ -52,6 +52,8 @@ class LLMService:
                 raise LLMConfigurationError(
                     "OPENAI_API_KEY is not configured. Add your OpenAI API key to backend/.env."
                 )
+            from langchain_openai import ChatOpenAI
+
             return ChatOpenAI(
                 model=self.settings.OPENAI_MODEL,
                 api_key=api_key,

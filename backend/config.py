@@ -26,9 +26,10 @@ class Settings(BaseSettings):
     LLM_TEMPERATURE: float = 0.2
     LLM_MAX_TOKENS: int = 1500
 
-    # Embeddings ("auto", "onnx", or "sentence_transformers")
+    # Embeddings ("auto", "gemini", "onnx", or "sentence_transformers")
     EMBEDDING_BACKEND: str = "auto"
     EMBEDDING_MODEL_NAME: str = "sentence-transformers/all-MiniLM-L6-v2"
+    GEMINI_EMBEDDING_MODEL: str = "models/gemini-embedding-001"
 
     # Document Processing
     CHUNK_SIZE: int = 1000
